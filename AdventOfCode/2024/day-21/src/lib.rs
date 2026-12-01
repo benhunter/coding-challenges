@@ -432,13 +432,12 @@ local_paths=
         //let expected_len = 0;
         //assert_eq!(expected_len, actual.len());
 
-        let expected_shortest_path = "AAAAA";
+        let expected_shortest_path = "<vA<AA>>^AvAA<^A>A<v<A>>^AvA^A<vA>^A<v<A>^A>AAvA^A<v<A>A>^AAAvA<^A>A";
         let actual_shortest_path = actual.iter().min_by_key(|a| a.len()).unwrap();
         assert_eq!(expected_shortest_path, actual_shortest_path);
 
-        let actual_answer = actual.iter().next().unwrap();
-        let expected_answer = "v<<A>^>A";
-        assert_eq!(expected_answer, actual_answer);
+        let expected_shortest_path_len = 5;
+        assert_eq!(expected_shortest_path_len, actual_shortest_path.len());
 
         Ok(())
     }
