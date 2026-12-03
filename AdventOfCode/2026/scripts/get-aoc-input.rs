@@ -15,7 +15,6 @@ use nom::{
 };
 use reqwest::{blocking::Client, header::COOKIE};
 use std::fs::File;
-use std::fs::create_dir;
 use std::io::Write;
 use std::path::PathBuf;
 
@@ -67,10 +66,6 @@ fn main() -> Result<(), reqwest::Error> {
         .header(COOKIE, format!("session={session}"))
         .send()?
         .text()?;
-
-    // let dir_path = args.current_working_directory.join(&args.day);
-    // std::fs::create_dir(&dir_path)
-    //     .expect(format!("should be able to create directory: {}", dir_path.display()).as_str());
 
     let filename = "input.txt";
     let file_path = args

@@ -37,4 +37,4 @@ bench day:
 #
 # get the input for a day's puzzle
 get-input day:
-    ./scripts/get-aoc-input.rs --day {{day}} --current-working-directory {{justfile_directory()}}
+    ./scripts/get-aoc-input.rs --year "2024" --day {{day}} --current-working-directory {{justfile_directory()}}

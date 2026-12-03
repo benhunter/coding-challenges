@@ -15,12 +15,15 @@ use nom::{
 };
 use reqwest::{blocking::Client, header::COOKIE};
 use std::fs::File;
+use std::fs::create_dir;
 use std::io::Write;
 use std::path::PathBuf;
 
 #[derive(Parser, Debug)]
 #[clap(version)]
 struct Args {
+    #[clap(short, long)]
+    year: String,
     /// day is expected to be formatted as
     /// `day-01` to match all other commands in
     /// the repo
@@ -54,7 +57,7 @@ fn main() -> Result<(), reqwest::Error> {
     };
 
     let url = format!(
-        "https://adventofcode.com/2024/day/{day}/input"
+        "https://adventofcode.com/{}/day/{day}/input", args.year
     );
     println!("sending to `{}`", url);
 
@@ -65,13 +68,17 @@ fn main() -> Result<(), reqwest::Error> {
         .send()?
         .text()?;
 
+    // let dir_path = args.current_working_directory.join(&args.day);
+    // std::fs::create_dir(&dir_path)
+    //     .expect(format!("should be able to create directory: {}", dir_path.display()).as_str());
+
     let filename = "input.txt";
     let file_path = args
         .current_working_directory
         .join(&args.day)
         .join(filename);
     let mut file = File::create(&file_path)
-        .expect("should be able to create a file");
+        .expect(format!("should be able to create a file: {}", file_path.display()).as_str());
 
     file.write_all(input_data.as_bytes()).expect(
         "should be able to write to input file",
