@@ -1,10 +1,6 @@
-use std::{hash::Hash, str::FromStr};
-use num_integer::Integer;
-use util::{ ParseError};
 use std::collections::HashMap;
-use itertools::Itertools;
-use num_bigint::BigUint;
-use cached::proc_macro::cached;
+use std::str::FromStr;
+use util::ParseError;
 
 pub fn solve_part1(input: &str) -> Result<i64, String> {
     let robot: Robot = input.parse()?;
@@ -12,21 +8,16 @@ pub fn solve_part1(input: &str) -> Result<i64, String> {
     let waypoints = "roygbv";
     let mut waypoints_iter = waypoints.chars().cycle();
     waypoints_iter.next(); // consume the first 'r' since we're already there.
-    let _waypoints_posn = HashMap::from([
-        ('r', 0),
-        ('o', 1),
-        ('y', 2),
-        ('g', 3),
-        ('b', 4),
-        ('v', 5)
-    ]);
+    let _waypoints_posn =
+        HashMap::from([('r', 0), ('o', 1), ('y', 2), ('g', 3), ('b', 4), ('v', 5)]);
 
     let mut distance = 0;
     robot.program.chars().for_each(|c| {
-
         let mut count = 1;
         loop {
-            let Some(waypoint) = waypoints_iter.next() else { todo!() };
+            let Some(waypoint) = waypoints_iter.next() else {
+                todo!()
+            };
 
             if waypoint == c {
                 distance += count;
@@ -38,7 +29,6 @@ pub fn solve_part1(input: &str) -> Result<i64, String> {
             }
             count += 1;
         }
-
     });
 
     Ok(distance)
@@ -47,18 +37,22 @@ pub fn solve_part1(input: &str) -> Result<i64, String> {
 pub fn solve_part2(input: &str) -> Result<i64, String> {
     let program = input.trim();
     let waypoints = "rvbgyo"; // Ordered by longest distance.
-    let counts: Vec<(char, i64)> = waypoints.chars().into_iter().map(|c| {
-        let count = program.matches(c).count();
+    let counts: Vec<(char, i64)> = waypoints
+        .chars()
+        .into_iter()
+        .map(|c| {
+            let count = program.matches(c).count();
 
-        (c, count as i64)
-    })
+            (c, count as i64)
+        })
         .filter(|p| p.1 > 0)
         .collect();
     println!("{:?}", counts);
 
-    let distances: Vec<(char, i64)> = counts.iter().map(|(c, count)| {
-        (*c, ((count - 1) * 6) as i64)
-    }).collect();
+    let distances: Vec<(char, i64)> = counts
+        .iter()
+        .map(|(c, count)| (*c, ((count - 1) * 6) as i64))
+        .collect();
     println!("{:?}", distances);
 
     let transitions = 5 + 5 + 4 + 5; // Solution based on my input.
@@ -68,13 +62,15 @@ pub fn solve_part2(input: &str) -> Result<i64, String> {
 }
 
 #[derive(Debug, PartialEq, Clone, Default)]
-struct Robot<> {
-    program: String
+struct Robot {
+    program: String,
 }
 
 impl FromStr for Robot {
     fn from_str(s: &str) -> Result<Robot, ParseError> {
-        Ok(Robot { program: s.trim().to_string() })
+        Ok(Robot {
+            program: s.trim().to_string(),
+        })
     }
 
     type Err = ParseError;

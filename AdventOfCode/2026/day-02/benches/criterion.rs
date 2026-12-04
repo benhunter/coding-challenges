@@ -6,10 +6,12 @@ pub fn day_02(c: &mut Criterion) {
     let mut group = c.benchmark_group("day-02");
     group.bench_function("part1", |b| b.iter(|| solve_part1(black_box(input))));
     group.bench_function("part2", |b| b.iter(|| solve_part2(black_box(input))));
-    group.bench_function("both", |b| b.iter(|| {
-        solve_part1(black_box(input));
-        solve_part2(black_box(input));
-    }));
+    group.bench_function("both", |b| {
+        b.iter(|| {
+            solve_part1(black_box(input));
+            solve_part2(black_box(input));
+        })
+    });
 }
 
 criterion_group!(benches, day_02);

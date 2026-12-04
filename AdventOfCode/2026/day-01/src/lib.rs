@@ -1,5 +1,5 @@
-use std::collections::HashMap;
 use std::cmp::Reverse;
+use std::collections::HashMap;
 
 pub fn solve_part1(input: &str) -> Result<i64, String> {
     solve(input, true)
@@ -16,7 +16,7 @@ pub fn solve(input: &str, largest: bool) -> Result<i64, String> {
     list.iter().for_each(|i| {
         if counts.contains_key(i) {
             let count = counts.get(i).expect("Counts must be i64");
-            counts.insert(*i, *count+1);
+            counts.insert(*i, *count + 1);
         } else {
             counts.insert(*i, 1);
         }
@@ -33,9 +33,10 @@ pub fn solve(input: &str, largest: bool) -> Result<i64, String> {
 }
 
 fn parse(input: &str) -> Result<Vec<i64>, String> {
-    Ok(input.lines().map(|line| {
-        line.parse::<i64>().unwrap()
-    }).collect())
+    Ok(input
+        .lines()
+        .map(|line| line.parse::<i64>().unwrap())
+        .collect())
 }
 
 #[cfg(test)]
