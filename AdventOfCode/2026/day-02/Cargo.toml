@@ -8,6 +8,9 @@ edition = "2021"
 [dependencies]
 util = { path = "../util" }
 itertools = "0.15.0"
+num-bigint = "0.5.1"
+num-traits = "0.2.19"
+num-integer = "0.1.47"
 
 [dev-dependencies]
 criterion = "0.5.1"

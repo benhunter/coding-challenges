@@ -1,8 +1,10 @@
 use std::str::FromStr;
+use num_integer::Integer;
 use util::{ ParseError};
 use std::collections::HashMap;
 use itertools::Itertools;
-use std::cmp::Reverse;
+use num_bigint::BigUint;
+use num_traits::{One, Zero};
 
 pub fn solve_part1(input: &str) -> Result<i64, String> {
     let robot: Robot = input.parse()?;
@@ -49,7 +51,7 @@ pub fn solve_part1(input: &str) -> Result<i64, String> {
 
 pub fn solve_part2(input: &str) -> Result<i64, String> {
     let furthest = furthest_program(input)?;
-    Ok(furthest.1)
+    Ok(furthest)
 }
 
 #[derive(Debug, PartialEq, Clone, Default)]
@@ -65,21 +67,31 @@ impl FromStr for Robot {
     type Err = ParseError;
 }
 
-fn furthest_program(program: &str) -> Result<(String, i64), String> {
-    // println!("{}", program);
-    // println!("{:?}", program.chars());
+fn furthest_program(program: &str) -> Result<i64, String> {
+    let total_permutations: BigUint = (1..=program.chars().count()).map(BigUint::from).product();
+    println!("{}", total_permutations);
 
-    let results: Vec<(String, i64)> = program.chars().permutations(program.chars().count()).map(|p| {
+    let mut best = 0;
+    let mut current_permutation: BigUint = BigUint::new(vec![0]);
+
+
+    program.chars().permutations(program.chars().count()).for_each(|p| {
         // println!("{:?}", p);
         let p_str: String = p.iter().collect();
         let distance = solve_part1(p.iter().collect::<String>().as_str()).unwrap();
-        (p_str, distance)
-    })
-    .sorted_by_key(|r| Reverse(r.1))
-    .collect();
+        // (p_str, distance)
+        if distance > best {
+            best = distance;
+        }
+        current_permutation += BigUint::ONE;
+
+        if current_permutation.clone() % BigUint::new(vec![100000]) == BigUint::ZERO {
+            println!("progress={:?}", total_permutations.div_rem(&current_permutation));
+        }
+    });
     // println!("{:?}", results);
 
-    Ok(results.first().unwrap().clone())
+    Ok(best)
 }
 
 #[cfg(test)]
@@ -116,7 +128,7 @@ mod tests {
     fn test_part2() -> Result<(), String> {
         let input = "rybryb";
         let actual = furthest_program(input)?;
-        let solution = ("rrbbyy".to_string(), 32);
+        let solution = 32;
         assert_eq!(actual, solution);
 
         let actual = solve_part2(input)?;
