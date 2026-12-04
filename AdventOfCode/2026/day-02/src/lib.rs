@@ -1,14 +1,16 @@
 use std::str::FromStr;
 use util::{ ParseError};
 use std::collections::HashMap;
+use itertools::Itertools;
+use std::cmp::Reverse;
 
 pub fn solve_part1(input: &str) -> Result<i64, String> {
     let robot: Robot = input.parse()?;
-    let mut position = 0; // roygbv, len 6
+    let mut _position = 0; // roygbv, len 6
     let waypoints = "roygbv";
     let mut waypoints_iter = waypoints.chars().cycle();
     waypoints_iter.next(); // consume the first 'r' since we're already there.
-    let waypoints_posn = HashMap::from([
+    let _waypoints_posn = HashMap::from([
         ('r', 0),
         ('o', 1),
         ('y', 2),
@@ -45,8 +47,9 @@ pub fn solve_part1(input: &str) -> Result<i64, String> {
     Ok(distance)
 }
 
-pub fn solve_part2(_input: &str) -> Result<i64, String> {
-    todo!()
+pub fn solve_part2(input: &str) -> Result<i64, String> {
+    let furthest = furthest_program(input)?;
+    Ok(furthest.1)
 }
 
 #[derive(Debug, PartialEq, Clone, Default)]
@@ -60,6 +63,23 @@ impl FromStr for Robot {
     }
 
     type Err = ParseError;
+}
+
+fn furthest_program(program: &str) -> Result<(String, i64), String> {
+    // println!("{}", program);
+    // println!("{:?}", program.chars());
+
+    let results: Vec<(String, i64)> = program.chars().permutations(program.chars().count()).map(|p| {
+        // println!("{:?}", p);
+        let p_str: String = p.iter().collect();
+        let distance = solve_part1(p.iter().collect::<String>().as_str()).unwrap();
+        (p_str, distance)
+    })
+    .sorted_by_key(|r| Reverse(r.1))
+    .collect();
+    // println!("{:?}", results);
+
+    Ok(results.first().unwrap().clone())
 }
 
 #[cfg(test)]
@@ -92,16 +112,21 @@ mod tests {
         Ok(())
     }
 
-    // #[test]
+    #[test]
     fn test_part2() -> Result<(), String> {
-        let input = include_str!("../test1.txt");
-        let actual = solve_part2(input)?;
-        let solution = 0;
+        let input = "rybryb";
+        let actual = furthest_program(input)?;
+        let solution = ("rrbbyy".to_string(), 32);
         assert_eq!(actual, solution);
+
+        let actual = solve_part2(input)?;
+        let solution = 32;
+        assert_eq!(actual, solution);
+
         Ok(())
     }
 
-    // #[test]
+    #[test]
     fn test_solve_part2() -> Result<(), String> {
         let input = include_str!("../input.txt");
         let actual = solve_part2(input)?;
