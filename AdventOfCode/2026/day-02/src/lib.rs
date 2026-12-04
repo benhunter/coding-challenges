@@ -1,4 +1,4 @@
-use std::str::FromStr;
+use std::{hash::Hash, str::FromStr};
 use num_integer::Integer;
 use util::{ ParseError};
 use std::collections::HashMap;
@@ -51,8 +51,41 @@ pub fn solve_part1(input: &str) -> Result<i64, String> {
 }
 
 pub fn solve_part2(input: &str) -> Result<i64, String> {
-    let furthest = furthest_program(input)?;
-    Ok(furthest)
+
+    // Precompute all 2 letter pair distances.
+    let pairs: Vec<String> = (0..2).map(|_| "roygbv".chars()).multi_cartesian_product().map(|pair| pair.into_iter().collect()).collect();
+    let pair_dist: Vec<(String, i64)> = pairs.iter().map(|pair| {
+        (pair.clone(), solve(pair.to_string()))
+    }).collect();
+    println!("pair_dist={:?}, len={}", pair_dist, pair_dist.len());
+
+    let program = input.trim();
+    let total_permutations: BigUint = (1..=program.chars().count()).map(BigUint::from).product();
+    println!("{}", total_permutations);
+
+    let mut best = 0;
+    let mut current_permutation: BigUint = BigUint::new(vec![0]);
+
+    program.chars().permutations(program.chars().count()).for_each(|mut p| {
+        // println!("{:?}", p);
+        p.insert(0, 'r');
+        let p_str: String = p.iter().collect();
+        let distance = solve(p_str.clone());
+        // let distance = solve_part1(p.iter().collect::<String>().as_str()).unwrap();
+        // (p_str, distance)
+        if distance > best {
+            best = distance;
+            println!("new best distance={distance}, program={p_str}")
+        }
+        current_permutation += BigUint::ONE;
+
+        if &current_permutation % BigUint::new(vec![100000]) == BigUint::ZERO {
+            println!("progress={:?}, current={}, total={}", (&current_permutation * 10_000u32) / &total_permutations, current_permutation, total_permutations);
+        }
+    });
+    println!("current_permutation={:?}, best distance={best}", current_permutation);
+
+    Ok(best)
 }
 
 #[derive(Debug, PartialEq, Clone, Default)]
@@ -68,40 +101,23 @@ impl FromStr for Robot {
     type Err = ParseError;
 }
 
-fn furthest_program(program: &str) -> Result<i64, String> {
-    let total_permutations: BigUint = (1..=program.chars().count()).map(BigUint::from).product();
-    println!("{}", total_permutations);
-
-    let mut best = 0;
-    let mut current_permutation: BigUint = BigUint::new(vec![0]);
-
-    program.chars().permutations(program.chars().count()).for_each(|p| {
-        // println!("{:?}", p);
-        let p_str: String = p.iter().collect();
-        let distance = solve(p.iter().collect::<String>());
-        // let distance = solve_part1(p.iter().collect::<String>().as_str()).unwrap();
-        // (p_str, distance)
-        if distance > best {
-            best = distance;
-        }
-        current_permutation += BigUint::ONE;
-
-        if current_permutation.clone() % BigUint::new(vec![100000]) == BigUint::ZERO {
-            println!("progress={:?}", total_permutations.div_rem(&current_permutation));
-        }
-    });
-    println!("current_permutation={:?}", current_permutation);
-
-    Ok(best)
-}
+        // let waypoints_posn = HashMap::from([
+        //     ('r', 0),
+        //     ('o', 1),
+        //     ('y', 2),
+        //     ('g', 3),
+        //     ('b', 4),
+        //     ('v', 5)
+        // ]);
 
 #[cached]
 fn solve(program: String) -> i64 {
-    println!("solve program={}", program);
+    // println!("solve program={}", program);
+
     if program.len() > 2 {
         let a = solve(program[..2].to_string());
         let b = solve(program[1..].to_string());
-        println!("{:?} + {:?} is {} + {} = {}", program[..2].to_string(), program[1..].to_string(), a, b, a+b);
+        // println!("{}. {:?} + {:?} is {} + {} = {}", program, program[..2].to_string(), program[1..].to_string(), a, b, a+b);
         a + b
     } else if program.len() <= 1 {
         0
@@ -111,7 +127,7 @@ fn solve(program: String) -> i64 {
         let mut waypoints_iter = waypoints.chars().cycle();
 
         let first = program.chars().next().unwrap();
-        println!("solve first={}", first);
+        // println!("solve first={}", first);
 
         // consume till program[0] since we're already there.
         loop {
@@ -120,15 +136,6 @@ fn solve(program: String) -> i64 {
                 break;
             }
         }
-
-        // let waypoints_posn = HashMap::from([
-        //     ('r', 0),
-        //     ('o', 1),
-        //     ('y', 2),
-        //     ('g', 3),
-        //     ('b', 4),
-        //     ('v', 5)
-        // ]);
 
         // println!("{:?}", waypoints.chars().nth(0));
 
@@ -205,18 +212,33 @@ mod tests {
     #[test]
     fn test_part2() -> Result<(), String> {
         let input = "rybryb";
-        let actual = furthest_program(input)?;
-        let solution = 32;
-        assert_eq!(actual, solution);
-
         let actual = solve_part2(input)?;
         let solution = 32;
         assert_eq!(actual, solution);
 
+        // let waypoints_posn = HashMap::from([
+        //     ('r', 0),
+        //     ('o', 1),
+        //     ('y', 2),
+        //     ('g', 3),
+        //     ('b', 4),
+        //     ('v', 5)
+        // ]);
+
+        // rrbbyy = 32
+        // start at ghost r:
+        // (r)r, 6
+        // rr, 6
+        // rb, 4
+        // bb, 6
+        // by, 4 
+        // yy, 6 
+        // 6+6+4+6+4+6  = 32 
+
         Ok(())
     }
 
-    // #[test]
+    #[test]
     fn test_solve_part2() -> Result<(), String> {
         let input = include_str!("../input.txt");
         let actual = solve_part2(input)?;
