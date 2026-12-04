@@ -15,6 +15,9 @@ run day:
 lint day:
     cargo clippy -p {{day}}
 
+fmt day:
+    cargo fmt -p {{day}}
+
 profile day:
     cargo build --profile profiling -p {{day}}
     samply record ./target/profiling/{{day}}
