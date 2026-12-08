@@ -13,7 +13,6 @@ pub fn solve_part2(input: &str) -> Result<i64, String> {
 #[derive(Debug, PartialEq, Clone, Default)]
 struct Item {
     lines: Vec<Vec<char>>,
-    attribute: i64,
 }
 
 impl FromStr for Item {
@@ -21,11 +20,22 @@ impl FromStr for Item {
         let lines = parse_grid_chars(s)?;
         Ok(Item {
             lines,
-            attribute: 0,
         })
     }
 
     type Err = ParseError;
+}
+
+fn shortest(barcode: &str) -> &str {
+    let mut instructions = "";
+
+    for x in 0..barcode.len() {
+        println!("{x}");
+        instructions = &barcode[0..x];
+        instructions.repeat();
+    }
+
+    instructions
 }
 
 #[cfg(test)]
@@ -35,10 +45,17 @@ mod tests {
     #[test]
     fn test_parse() -> Result<(), String> {
         let input = include_str!("../test1.txt");
-        let actual: Item = input.parse()?;
-        let expected = Item {
-            ..Default::default()
-        };
+        let item: Item = input.parse()?;
+        let actual = item.lines.len();
+        let expected = 6;
+        assert_eq!(actual, expected);
+        Ok(())
+    }
+
+    #[test]
+    fn test_shortest() -> Result<(), String> {
+        let actual = shortest("rgbrgbrgbr");
+        let expected = "rgb";
         assert_eq!(actual, expected);
         Ok(())
     }
