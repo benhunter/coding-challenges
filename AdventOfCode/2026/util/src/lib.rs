@@ -54,6 +54,10 @@ impl Coord {
     pub fn distance(&self, other: Coord) -> i64 {
         (self.x - other.x).abs() + (self.y - other.y).abs()
     }
+
+    pub fn translate(&self, vector: Vector) -> Coord {
+        Coord::new(self.x + vector.x, self.y + vector.y)
+    }
 }
 
 impl FromStr for Coord {
@@ -287,6 +291,16 @@ impl FromStr for Vector {
 impl Vector {
     pub fn new(x: i64, y: i64) -> Vector {
         Vector { x, y }
+    }
+
+    pub fn rotate_cw_90(&self) -> Vector {
+        Vector::new(-self.y, self.x)
+    }
+}
+
+impl Display for Vector {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "({}, {})", self.x, self.y)
     }
 }
 
