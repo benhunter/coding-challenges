@@ -1,0 +1,10 @@
+[toolchain]
+channel = "nightly"
+profile = "default"
+components = [
+    "rust-src",
+    "rust-docs",
+    "rustfmt",
+    "clippy",
+    "rust-analyzer",
+]
