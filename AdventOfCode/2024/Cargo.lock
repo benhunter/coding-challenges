@@ -224,14 +224,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "day-01"
-version = "0.1.0"
-dependencies = [
- "criterion",
- "util",
-]
-
-[[package]]
 name = "day-10"
 version = "0.1.0"
 dependencies = [
