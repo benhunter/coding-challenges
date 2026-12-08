@@ -3,40 +3,40 @@ use util::{Coord, ParseError, Vector, parse_grid_chars};
 
 pub fn solve_part1(input: &str) -> Result<i64, String> {
     let map: Map = input.parse()?;
-    println!("{:?}", input);
+    // println!("{:?}", input);
     // From the top-left, at every '#', see if there are 3 more '#' forming a square.
 
     let mut squares: i64 = 0;
 
     let y_len = map.lines.len();
-    println!("y {:?}", y_len);
-    println!("x {:?}", map.lines.first().expect("row").len());
+    // println!("y {:?}", y_len);
+    // println!("x {:?}", map.lines.first().expect("row").len());
     (0..map.lines.len()).for_each(|y| {
         (0..map.lines.get(y).expect("row").len()).for_each(|x| {
             // println!("{} {}", x, y);
             if *map.lines.get(y).expect("row").get(x).expect("col") == '#' {
-                println!("# at {x},{y}");
+                // println!("# at {x},{y}");
                 // search right for #
                 // get list of # to the right
                 let row = map.lines.get(y).expect("row");
                 let right = &row[x + 1..];
-                println!("right={:?}", right);
+                // println!("right={:?}", right);
 
                 right.iter().enumerate().for_each(|(i, r)| {
                     if *r == '#' {
                         let dist = i + 1;
-                        println!("# at i={i}, dist={dist}, y={y}, y_len={y_len}");
+                        // println!("# at i={i}, dist={dist}, y={y}, y_len={y_len}");
 
                         // Search down for dist
                         if y + dist < y_len
                             && map.lines[y + dist][x] == '#' {
-                                println!("found # down dist={dist}");
+                                // println!("found # down dist={dist}");
 
                                 // Search for bottom-right
                                 let br_x = x + dist;
                                 let br_y = y + dist;
                                 if map.lines[br_y][br_x] == '#' {
-                                    println!("found bottom-right br at {}, {}", br_x, br_y);
+                                    // println!("found bottom-right br at {}, {}", br_x, br_y);
                                     squares += 1;
                                 }
                         }
@@ -56,7 +56,7 @@ pub fn solve_part1(input: &str) -> Result<i64, String> {
 
 pub fn solve_part2(input: &str) -> Result<i64, String> {
     let map: Map = input.parse()?;
-    println!("{:?}", input);
+    // println!("{:?}", input);
     // From the top-left, at every '#', see if there are 3 more '#' forming a square.
 
     let mut squares: i64 = solve_part1(input)?;
@@ -64,8 +64,8 @@ pub fn solve_part2(input: &str) -> Result<i64, String> {
     let y_len = map.lines.len();
     let x_len = map.lines[0].len();
     let map_dim = Coord::new(x_len as i64, y_len as i64);
-    println!("y {:?}", y_len);
-    println!("x {:?}", map.lines.first().expect("row").len());
+    // println!("y {:?}", y_len);
+    // println!("x {:?}", map.lines.first().expect("row").len());
 
     (0..map.lines.len()).for_each(|y| {
         (0..map.lines[y].len()).for_each(|x| {
@@ -105,10 +105,10 @@ pub fn solve_part2(input: &str) -> Result<i64, String> {
                                 if bottom_left.y < 0 {
                                     bottom_left.y = y_len as i64 - bottom_left.y;
                                 }
-                                println!("bottom_left {bottom_left}, bottom_left_trans {bottom_left_trans}. bottom_left.x {}, bottom_left.y {}", bottom_left.x as usize, bottom_left.y as usize);
+                                // println!("bottom_left {bottom_left}, bottom_left_trans {bottom_left_trans}. bottom_left.x {}, bottom_left.y {}", bottom_left.x as usize, bottom_left.y as usize);
                                 if bottom_left.x < x_len as i64 && bottom_left.y < y_len as i64 && map.lines[bottom_left.y as usize][bottom_left.x as usize] == '#' {
                                     // println!("found bottom_left {bottom_left}");
-                                    println!("found square at {x}, {y}");
+                                    // println!("found square at {x}, {y}");
                                     squares += 1;
                                 }
                             }
@@ -119,7 +119,7 @@ pub fn solve_part2(input: &str) -> Result<i64, String> {
 
                 let row = map.lines.get(y).expect("row");
                 let right = &row[x + 1..];
-                println!("right={:?}", right);
+                // println!("right={:?}", right);
 
                 // same rotation down
                 // same rotation down+right
