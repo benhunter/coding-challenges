@@ -1,8 +1,9 @@
 use std::str::FromStr;
 use util::{parse_grid_chars, ParseError};
+use itertools::Itertools;
 
 pub fn solve_part1(input: &str) -> Result<i64, String> {
-    let item: Item = input.parse()?;
+    let parabolas: Parabolas = input.parse()?;
     todo!()
 }
 
@@ -11,31 +12,50 @@ pub fn solve_part2(input: &str) -> Result<i64, String> {
 }
 
 #[derive(Debug, PartialEq, Clone, Default)]
-struct Item {
-    lines: Vec<Vec<char>>,
+struct Parabolas {
+    barcodes: Vec<Vec<char>>,
 }
 
-impl FromStr for Item {
-    fn from_str(s: &str) -> Result<Item, ParseError> {
+impl FromStr for Parabolas {
+    fn from_str(s: &str) -> Result<Parabolas, ParseError> {
         let lines = parse_grid_chars(s)?;
-        Ok(Item {
-            lines,
+        Ok(Parabolas {
+            barcodes: lines,
         })
     }
 
     type Err = ParseError;
 }
 
-fn shortest(barcode: &str) -> &str {
-    let mut instructions = "";
+fn min_instructions(barcode: &str) -> Result<i64, String> {
+    for i in 1..barcode.len() {
+        let slice = &barcode[0..i];
+        println!("{i}, {}", slice);
+        // does it repeat?
 
-    for x in 0..barcode.len() {
-        println!("{x}");
-        instructions = &barcode[0..x];
-        instructions.repeat();
-    }
+        let mut repeats = true;
+        barcode.chars().chunks(i).into_iter().for_each(|c| {
+            let chunk: String = c.collect();
+            // println!("{chunk}");
 
-    instructions
+            if chunk.len() < slice.len() {
+                // check s against partial slice
+                if chunk == slice[0..chunk.len()] {
+                    // end
+                } else {
+                    repeats = false;
+                }
+            } else if chunk != slice {
+                // println!("{chunk} != {slice}");
+                repeats = false;
+            }
+        });
+        if repeats {
+            println!("found {slice}");
+            return Ok(i as i64)
+        }
+    };
+    todo!()
 }
 
 #[cfg(test)]
@@ -45,18 +65,18 @@ mod tests {
     #[test]
     fn test_parse() -> Result<(), String> {
         let input = include_str!("../test1.txt");
-        let item: Item = input.parse()?;
-        let actual = item.lines.len();
+        let actual: usize = input.parse::<Parabolas>()?.barcodes.len();
         let expected = 6;
         assert_eq!(actual, expected);
         Ok(())
     }
 
     #[test]
-    fn test_shortest() -> Result<(), String> {
-        let actual = shortest("rgbrgbrgbr");
-        let expected = "rgb";
-        assert_eq!(actual, expected);
+    fn test_min_instructions_a() -> Result<(), String> {
+        let input = "rgbrgbrgbr";
+        let actual = min_instructions(input)?;
+        let solution = 3;
+        assert_eq!(actual, solution);
         Ok(())
     }
 
@@ -64,7 +84,7 @@ mod tests {
     fn test_part1() -> Result<(), String> {
         let input = include_str!("../test1.txt");
         let actual = solve_part1(input)?;
-        let solution = 0;
+        let solution = 16;
         assert_eq!(actual, solution);
         Ok(())
     }
