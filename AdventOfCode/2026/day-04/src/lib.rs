@@ -1,10 +1,11 @@
 use std::str::FromStr;
-use util::{parse_grid_chars, ParseError};
+use util::ParseError;
 use itertools::Itertools;
 
 pub fn solve_part1(input: &str) -> Result<i64, String> {
     let parabolas: Parabolas = input.parse()?;
-    todo!()
+    let sum: i64 = parabolas.barcodes.iter().map(|barcode| min_instructions(barcode).unwrap_or_default()).sum();
+    Ok(sum)
 }
 
 pub fn solve_part2(input: &str) -> Result<i64, String> {
@@ -13,12 +14,12 @@ pub fn solve_part2(input: &str) -> Result<i64, String> {
 
 #[derive(Debug, PartialEq, Clone, Default)]
 struct Parabolas {
-    barcodes: Vec<Vec<char>>,
+    barcodes: Vec<String>,
 }
 
 impl FromStr for Parabolas {
     fn from_str(s: &str) -> Result<Parabolas, ParseError> {
-        let lines = parse_grid_chars(s)?;
+        let lines: Vec<String> = s.split_whitespace().map(|line| line.to_string()).collect();
         Ok(Parabolas {
             barcodes: lines,
         })
@@ -30,32 +31,52 @@ impl FromStr for Parabolas {
 fn min_instructions(barcode: &str) -> Result<i64, String> {
     for i in 1..barcode.len() {
         let slice = &barcode[0..i];
-        println!("{i}, {}", slice);
-        // does it repeat?
+        println!("barcode={barcode}, slice={slice}. Testing instruction length i={i}.");
 
-        let mut repeats = true;
-        barcode.chars().chunks(i).into_iter().for_each(|c| {
-            let chunk: String = c.collect();
-            // println!("{chunk}");
+        let mut candidates: Vec<String> = vec![];
 
-            if chunk.len() < slice.len() {
-                // check s against partial slice
-                if chunk == slice[0..chunk.len()] {
-                    // end
-                } else {
-                    repeats = false;
+        for (slice_i, slice_color) in slice.chars().enumerate() {
+            println!("slice_i={slice_i}, color={slice_color}, candy={:?}", &slice[0..slice_i]);
+            if slice_color == '?' {
+                println!("time to paint");
+                for color in "roygbv".chars() {
+                    let next_candidate = format!("{}{}{}", &slice[0..slice_i], color, &slice[slice_i+1..slice.len()]);
+                    candidates.push(next_candidate);
                 }
-            } else if chunk != slice {
-                // println!("{chunk} != {slice}");
-                repeats = false;
+            } else {
+                candidates.push(slice.to_string());
             }
-        });
-        if repeats {
-            println!("found {slice}");
-            return Ok(i as i64)
+        }
+        println!("candidates={:?}", candidates);
+
+        for candidate in candidates {
+
+            // does it repeat?
+            let mut repeats = true;
+            for c in &barcode.chars().chunks(i) {
+                let barcode_chunk: String = c.collect();
+                if barcode_chunk.len() < i {
+                    if candidate == barcode_chunk {
+                        continue;
+                    } else {
+                        println!("candidate={candidate} != barcode_chunk={barcode_chunk}");
+                        repeats = false;
+                        break;
+                    }
+                } else if barcode_chunk != slice {
+                    println!("slice={slice} != barcode_chunk={barcode_chunk}");
+                    repeats = false;
+                    break;
+                }
+            };
+
+            if repeats {
+                println!("found {slice}");
+                return Ok(i as i64)
+            }
         }
     };
-    todo!()
+    Err("No solution".to_string())
 }
 
 #[cfg(test)]
@@ -80,12 +101,22 @@ mod tests {
         Ok(())
     }
 
+    #[test]
+    fn test_min_instructions_b() -> Result<(), String> {
+        let input = "?rv";
+        let actual = min_instructions(input)?;
+        let solution = 2;
+        assert_eq!(actual, solution);
+        Ok(())
+    }
+
     // #[test]
     fn test_part1() -> Result<(), String> {
         let input = include_str!("../test1.txt");
         let actual = solve_part1(input)?;
         let solution = 16;
         assert_eq!(actual, solution);
+        todo!();
         Ok(())
     }
 
